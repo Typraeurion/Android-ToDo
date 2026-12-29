@@ -34,6 +34,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.widget.SearchView;
+import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.LargeTest;
@@ -793,6 +794,71 @@ public class ToDoListActivityTests {
             }
             assertEquals("Number of To Do items listed",
                     testToDos.size(), adapter.getCount());
+        }
+    }
+
+    /**
+     * Verify that, when the Search action view is open, pressing the system
+     * &ldquo;Back&rdquo; button collapses the search box and keeps the user
+     * on the To Do list, rather than exiting the activity.
+     * <p>
+     * This reproduces a regression introduced in version 1.6.3: with the
+     * search box open, pressing Back returns to the home screen (finishing
+     * the activity) and leaves the search box open the next time the app is
+     * launched.  The expected (and pre-1.6.3) behavior is for Back to close
+     * the search box, matching the standard collapsible action-view pattern.
+     */
+    @Test
+    public void testBackButtonClosesSearch() {
+        // Populate the list with a few items so the activity has content.
+        for (int i = RAND.nextInt(5) + 5; i >= 0; --i)
+            mockRepo.insertItem(randomToDo());
+        mockPrefs.initializePreference(ToDoPreferences.TPREF_SHOW_CHECKED, true);
+        mockPrefs.initializePreference(ToDoPreferences.TPREF_SHOW_PRIVATE, true);
+        try (ActivityScenarioResultsWrapper<ToDoListActivity> wrapper =
+                     ActivityScenarioResultsWrapper.launch(ToDoListActivity.class)) {
+            waitForAdapter(wrapper.getScenario());
+
+            final SearchView[] searchBox = new SearchView[1];
+            final MenuItem[] searchItem = new MenuItem[1];
+            wrapper.onActivity(activity -> {
+                searchItem[0] = activity.menu.findItem(R.id.menuSearch);
+                if (searchItem[0] != null)
+                    searchBox[0] = (SearchView) searchItem[0].getActionView();
+            });
+            assertNotNull("Search box not found", searchBox[0]);
+
+            // Open the search box and type a query, as the user would.
+            wrapper.onActivity(activity -> {
+                searchItem[0].expandActionView();
+                searchBox[0].setQuery(randomWord(), false);
+            });
+            instrument.waitForIdleSync();
+            assertFalse("Search box is not open after expanding it",
+                    searchBox[0].isIconified());
+
+            // Trigger Back the same way the system does on modern Android:
+            // through the OnBackPressedDispatcher, which the platform
+            // OnBackInvokedDispatcher (predictive back) drives.  We must NOT
+            // inject a KEYCODE_BACK key event here: an injected key is
+            // delivered to the focused SearchView, whose onKeyPreIme()
+            // collapses the search box by itself -- a path a real Back press
+            // never takes -- which hides the regression.  (onActivity runs
+            // the block on the activity's UI thread.)
+            wrapper.onActivity(activity ->
+                    activity.getOnBackPressedDispatcher().onBackPressed());
+            instrument.waitForIdleSync();
+
+            // The activity should still be in the foreground...
+            assertEquals("Pressing Back with the search box open should keep"
+                            + " the user on the To Do list, not exit the activity",
+                    Lifecycle.State.RESUMED, wrapper.getScenario().getState());
+            // ... and the search box should now be closed (collapsed).
+            final boolean[] iconified = new boolean[1];
+            wrapper.onActivity(activity ->
+                    iconified[0] = searchBox[0].isIconified());
+            assertTrue("Pressing Back should close the open search box",
+                    iconified[0]);
         }
     }
 

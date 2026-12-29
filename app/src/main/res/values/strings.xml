@@ -2,7 +2,7 @@
 <resources>
 
     <string name="InfoPopupText">To Do\n
-version 1.6.4 (2026.07.21)\n
+version 1.6.5 (2026.12.29)\n
 by Trevin Beattie\n
 \n
 Documentation for this app can be found on its GitHub project page:
@@ -188,6 +188,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n
     <string name="ListButtonNew">New</string>
     <string name="ListDueDateFormat">M/d</string>
     <string name="MenuExport">Export Data</string>
+    <string name="MenuHideCompleted">Hide Completed Items</string>
     <string name="MenuImport">Import Data</string>
     <string name="MenuInfo">About&#8230;</string>
     <string name="MenuLock">Lock Encrypted Records</string>
@@ -196,7 +197,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n
     <string name="MenuSearch">Search</string>
     <string name="MenuSettings">Settings</string>
     <string name="MenuUnlock">Unlock Encrypted Records</string>
-    <string name="MenuShowCompleted">Toggle Show Completed</string>
+    <string name="MenuShowCompleted">Show Completed Items</string>
     <string-array name="MonList">
         <item>@string/MonthJan</item>
         <item>@string/MonthFeb</item>

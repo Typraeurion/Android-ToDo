@@ -46,12 +46,14 @@ import android.content.*;
 import android.database.DataSetObserver;
 import android.database.SQLException;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.Log;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -134,6 +136,30 @@ public class ToDoListActivity extends AppCompatActivity {
     /** Our main menu */
     Menu menu = null;
 
+    /**
+     * Closes the Search action view when the user presses Back while it is
+     * open, instead of letting Back exit the activity.  It is enabled only
+     * while the Search action view is expanded (see the action-expand
+     * listener in {@link #onCreateOptionsMenu}).  This handles Back through
+     * the {@link androidx.activity.OnBackPressedDispatcher} &mdash; the path
+     * the platform&rsquo;s predictive-back gesture actually uses &mdash; which
+     * the {@code SearchView}&rsquo;s own key handling does not cover.
+     */
+    private final OnBackPressedCallback searchBackCallback =
+            new OnBackPressedCallback(false) {
+                @Override
+                public void handleOnBackPressed() {
+                    MenuItem searchItem = (menu == null) ? null
+                            : menu.findItem(R.id.menuSearch);
+                    if ((searchItem != null)
+                            && searchItem.isActionViewExpanded())
+                        searchItem.collapseActionView();
+                    else
+                        // Nothing to collapse; stop intercepting Back.
+                        setEnabled(false);
+                }
+            };
+
     /** &ldquo;Unlock Encrypted&rdquo; dialog */
     AlertDialog unlockDialog = null;
 
@@ -186,6 +212,9 @@ public class ToDoListActivity extends AppCompatActivity {
 
         setDefaultKeyMode(DEFAULT_KEYS_SHORTCUT);
 
+        // Close the Search box (if open) on Back rather than exiting.
+        getOnBackPressedDispatcher().addCallback(this, searchBackCallback);
+
         // Inflate our view so we can find our lists
         setContentView(R.layout.todo_list);
         categoryList = findViewById(R.id.ListSpinnerCategory);
@@ -206,6 +235,7 @@ public class ToDoListActivity extends AppCompatActivity {
                                     : R.string.MenuUnlock);
                             unlockItem.setVisible(
                                     hasPassword && prefs.showPrivate());
+                            updateShowCompletedMenuItem();
                         }
                     }
                 },
@@ -704,6 +734,8 @@ public class ToDoListActivity extends AppCompatActivity {
         searchItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
             @Override
             public boolean onMenuItemActionExpand(MenuItem item) {
+                // Intercept Back so it closes the search box, not the activity
+                searchBackCallback.setEnabled(true);
                 // Post so the view is fully laid out before we request focus
                 searchView.post(new Runnable() {
                     @Override
@@ -719,6 +751,8 @@ public class ToDoListActivity extends AppCompatActivity {
             }
             @Override
             public boolean onMenuItemActionCollapse(MenuItem item) {
+                // Back no longer needs to be intercepted once search is closed
+                searchBackCallback.setEnabled(false);
                 itemAdapter.setSearchFilter(null);
                 InputMethodManager imm = (InputMethodManager)
                         getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -728,7 +762,28 @@ public class ToDoListActivity extends AppCompatActivity {
         });
 
         this.menu = menu;
+        updateShowCompletedMenuItem();
         return true;
+    }
+
+    /**
+     * Called when the &ldquo;Show completed and hidden tasks&rdquo;
+     * preference is toggled.  This only toggles the menu icon
+     * on SDK 23 (Marshmallow) and up; I didn&rsquo;t create
+     * updated bitmap icons for earlier SDK&rsquo;s.
+     */
+    public void updateShowCompletedMenuItem() {
+        MenuItem showCompletedItem =
+                menu.findItem(R.id.menuShowCompleted);
+        boolean shown = prefs.showChecked();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            showCompletedItem.setIcon(shown
+                    ? R.drawable.checkbox_on_background
+                    : R.drawable.checkbox_disabled_background);
+        }
+        showCompletedItem.setTitle(shown
+                ? R.string.MenuHideCompleted
+                : R.string.MenuShowCompleted);
     }
 
     /** Called when the user selects a menu item. */

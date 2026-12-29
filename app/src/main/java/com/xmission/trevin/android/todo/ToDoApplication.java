@@ -16,7 +16,6 @@
  */
 package com.xmission.trevin.android.todo;
 
-//import android.app.Application;
 import android.app.Application;
 import android.os.Build;
 import android.util.Log;

@@ -18,9 +18,10 @@
             android:layout_height="wrap_content"
             android:inputType="text|textCapSentences|textMultiLine"
             android:hint="@string/DetailDescriptionPlaceholder"
-            android:autofillHints="no">
-            <requestFocus/>
-        </EditText>
+            android:autofillHints="no" />
+            <!-- Focus is requested from code once the field is populated and
+                 enabled; a <requestFocus/> here would be ignored because the
+                 field is disabled at inflation time. -->
 
         <TableLayout android:id="@+id/TableLayout01"
             android:layout_width="match_parent"

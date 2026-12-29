@@ -1,0 +1,4 @@
+Version 1.6.5
+* Fixed a bug where pressing the Back button with the Search box open on the action bar would exit the app rather than close the Search box.
+* Fixed a regression bug where the Description field on the item details page was not getting keyboard focus.
+* Replaced the menu icon for toggling whether to show or hide completed and hidden items (on Android 7 "Nougat" and later).  Update the text for this menu toggle according to the current state.

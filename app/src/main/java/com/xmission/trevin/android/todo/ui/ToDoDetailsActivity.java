@@ -104,6 +104,14 @@ public class ToDoDetailsActivity extends AppCompatActivity {
     /** Whether we are creating a new To Do item (convenience value) */
     private boolean isNewToDo;
 
+    /**
+     * Whether this activity is being re-created from a saved instance
+     * (e.g. a configuration change).  When {@code true}, the framework
+     * restores the previously focused view itself, so we do not force
+     * focus onto the Description field.
+     */
+    private boolean restoringState = false;
+
     /** The To Do database */
     ToDoRepository repository = null;
 
@@ -243,6 +251,7 @@ public class ToDoDetailsActivity extends AppCompatActivity {
         Object savedData = (savedInstanceState != null)
                 ? savedInstanceState.getSerializable("detailFormData") : null;
         boolean hasSavedState = (savedData instanceof DetailFormData);
+        restoringState = hasSavedState;
 
         if (hasSavedState) {
             todoId = ((DetailFormData) savedData).item.getId();
@@ -486,6 +495,16 @@ public class ToDoDetailsActivity extends AppCompatActivity {
                         new DeleteButtonOnClickListener());
                 deleteButton.setEnabled(true);
             }
+
+            // The Description field starts disabled so the user can't edit it
+            // while an existing item is still loading.  Now that it has been
+            // populated (if needed) and enabled, give it the initial focus.
+            // (A <requestFocus/> in the layout can't do this: it is evaluated
+            // during inflation, while the field is still disabled, so it is
+            // ignored.)  We skip this when restoring a saved instance, where
+            // the framework restores the previously focused view itself.
+            if (!restoringState)
+                toDoDescription.requestFocus();
         }
     }
 

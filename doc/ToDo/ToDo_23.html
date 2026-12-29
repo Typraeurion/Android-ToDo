@@ -1,6 +1,6 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
-<!-- Created on July 21, 2026 by texi2html 5.0
+<!-- Created on December 29, 2026 by texi2html 5.0
 texi2html was written by: 
             Lionel Cons <Lionel.Cons@cern.ch> (original author)
             Karl Berry  <karl@freefriends.org>
@@ -92,7 +92,23 @@ version 1.5.0 which was the first to target Android 15, which added
 support for
 <a href="https://medium.com/androiddevelopers/make-webviews-edge-to-edge-a6ef319adfac">edge-to-edge</a>
 display which is subsequently forced in Android 16.
+</li></ul>
 
+<p>The following bugs were in the 1.6.4 release (built 2026.07.21) but
+have been fixed as of 1.6.5 (built 2026.12.29).
+</p>
+<ul>
+<li>
+When creating a new To Do item and intermittently when opening an
+existing item, the Description field was not getting keyboard focus as
+it should.  This bug was introduced in version 1.5.0; focus was added
+in version 1.4.1, so it was a regression bug.
+
+</li><li>
+When the &ldquo;Search&hellip;&rdquo; field is open in the action bar, pressing
+the Back button does not close this field; it exits the app instead.
+This bug was introduced in version 1.6.3 and does not exist in earlier
+version of the app.
 </li></ul>
 
 <p>The following bugs were in the 1.6.2 release (built 2026.05.12) but
@@ -321,7 +337,7 @@ field no longer appears when a password has not been set.
 </tr></table>
 <p>
  <font size="-1">
-  This document was generated on <i>July 21, 2026</i> using <a href="http://www.nongnu.org/texi2html/"><i>texi2html 5.0</i></a>.
+  This document was generated on <i>December 29, 2026</i> using <a href="http://www.nongnu.org/texi2html/"><i>texi2html 5.0</i></a>.
  </font>
  <br>
 

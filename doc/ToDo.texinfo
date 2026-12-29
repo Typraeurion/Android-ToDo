@@ -793,8 +793,8 @@ same password if you wish.)}
 @node Known Bugs, , Exporting and Importing, Top
 @chapter Known Bugs
 
-The following bugs are known to exist in version 1.6.4 (build date
-2026.07.21) of To Do.  If you encounter any other bugs, please go to
+The following bugs are known to exist in version 1.6.5 (build date
+2026.12.29) of To Do.  If you encounter any other bugs, please go to
 my project page on GitHub to report them:
 
 @uref{https://github.com/Typraeurion/Android-ToDo/issues}
@@ -816,7 +816,23 @@ version 1.5.0 which was the first to target Android 15, which added
 support for
 @url{https://medium.com/androiddevelopers/make-webviews-edge-to-edge-a6ef319adfac,edge-to-edge}
 display which is subsequently forced in Android 16.
+@end itemize
 
+The following bugs were in the 1.6.4 release (built 2026.07.21) but
+have been fixed as of 1.6.5 (built 2026.12.29).
+
+@itemize @bullet
+@item
+When creating a new To Do item and intermittently when opening an
+existing item, the Description field was not getting keyboard focus as
+it should.  This bug was introduced in version 1.5.0; focus was added
+in version 1.4.1, so it was a regression bug.
+
+@item
+When the ``Search@dots{}'' field is open in the action bar, pressing
+the Back button does not close this field; it exits the app instead.
+This bug was introduced in version 1.6.3 and does not exist in earlier
+version of the app.
 @end itemize
 
 The following bugs were in the 1.6.2 release (built 2026.05.12) but

@@ -4,8 +4,8 @@
     package="com.xmission.trevin.android.todo"
     android:installLocation="auto"
     android:targetSandboxVersion="1"
-    android:versionCode="1060401"
-    android:versionName="1.6.4">
+    android:versionCode="1060501"
+    android:versionName="1.6.5">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
